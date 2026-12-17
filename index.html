@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOT1 Smart Home | เข้าสู่ระบบ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+
+    <main class="login-shell">
+        <section class="login-brand-panel">
+            <div class="brand-mark">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/>
+                    </svg>
+                </div>
+                <span>IOT1 Smart Home</span>
+            </div>
+
+            <div class="brand-hero">
+                <h1>ควบคุมบ้านอัจฉริยะ<br>อย่างมั่นใจในที่เดียว</h1>
+                <p>ระบบตรวจสอบสถานะอุณหภูมิและควบคุมไฟภายในบ้านแบบเรียลไทม์ เชื่อมต่อโดยตรงกับ Blynk Cloud</p>
+            </div>
+
+            <div class="brand-meta">
+                <div>
+                    <span>Template ID</span>
+                    <strong id="metaTemplateId">TMPL687MA5krK</strong>
+                </div>
+                <div>
+                    <span>Server Region</span>
+                    <strong>SGP1 (Singapore)</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="login-form-panel">
+            <h2>เข้าสู่ระบบ</h2>
+            <p class="login-subtitle">กรอกชื่อผู้ใช้และรหัสผ่านที่ลงทะเบียนไว้ในระบบ</p>
+
+            <div id="alertBox" class="alert-box" role="alert"></div>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="username">ชื่อผู้ใช้ (Username)</label>
+                    <div class="input-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <input type="text" id="username" class="form-control" placeholder="กรอกชื่อผู้ใช้" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">รหัสผ่าน (Password)</label>
+                    <div class="input-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <input type="password" id="password" class="form-control" placeholder="กรอกรหัสผ่าน" required>
+                    </div>
+                </div>
+
+                <button type="submit" id="loginBtn" class="btn-primary">
+                    <span>เข้าสู่แดชบอร์ด</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+            </form>
+
+            <p class="login-footer-note">ตรวจสอบสิทธิ์ผ่าน Blynk Datastream (V0 / V1) • เซสชันหมดอายุอัตโนมัติใน 30 นาที</p>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // หากมีเซสชันที่ยังไม่หมดอายุ ให้เข้าไปที่ Dashboard ทันที
+        if (AuthService.isAuthenticated()) {
+            window.location.href = "dashboard.html";
+        }
+
+        document.getElementById("metaTemplateId").textContent = BLYNK_CONFIG.TEMPLATE_ID;
+
+        const alertBox = document.getElementById("alertBox");
+        function showAlert(message, type = "error") {
+            alertBox.textContent = message;
+            alertBox.className = `alert-box show ${type === "warning" ? "alert-warning" : "alert-error"}`;
+        }
+
+        // ตรวจสอบสาเหตุที่ถูกส่งกลับมาหน้าแรก
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("msg") === "session_expired") {
+            showAlert("เซสชันหรือคุกกี้หมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่อีกครั้ง", "warning");
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            alertBox.className = "alert-box";
+
+            const inputUser = document.getElementById("username").value.trim();
+            const inputPass = document.getElementById("password").value.trim();
+            const loginBtn = document.getElementById("loginBtn");
+
+            if (!inputUser || !inputPass) {
+                showAlert("กรุณากรอกชื่อผู้ใช้และรหัสผ่านให้ครบถ้วน");
+                return;
+            }
+
+            if (BLYNK_CONFIG.DEVICE_TOKEN === "YOUR_DEVICE_TOKEN_HERE") {
+                showAlert("กรุณาใส่ DEVICE_TOKEN ในไฟล์ js/config.js ก่อนใช้งาน");
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.querySelector("span").textContent = "กำลังตรวจสอบ...";
+
+            try {
+                // ดึงค่า user (V0) และ password (V1) จาก Blynk Cloud
+                const [blynkUser, blynkPass] = await Promise.all([
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.USER),
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.PASSWORD)
+                ]);
+
+                if (inputUser === blynkUser && inputPass === blynkPass) {
+                    AuthService.setSession(inputUser);
+                    window.location.href = "dashboard.html";
+                } else {
+                    // ผิดพลาดให้อยู่/ย้อนกลับหน้าแรก
+                    showAlert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+                    document.getElementById("password").value = "";
+                    document.getElementById("password").focus();
+                }
+            } catch (err) {
+                showAlert("ไม่สามารถเชื่อมต่อ Blynk Cloud ได้ กรุณาตรวจสอบ Token หรืออินเทอร์เน็ต");
+                console.error(err);
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.querySelector("span").textContent = "เข้าสู่แดชบอร์ด";
+            }
+        });
+    </script>
+</body>
+</html>
