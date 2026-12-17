@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOT1 Smart Home | แผงควบคุม</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="app-topbar">
+        <div class="topbar-inner">
+            <div class="topbar-brand">
+                <div class="topbar-logo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/>
+                    </svg>
+                </div>
+                <div class="topbar-title">
+                    <h1>IOT1 Smart Home</h1>
+                    <span id="headerTemplate">TMPL687MA5krK</span>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div id="hwStatusPill" class="status-pill">
+                    <span class="dot"></span>
+                    <span id="hwStatusText">กำลังเชื่อมต่อ...</span>
+                </div>
+                <div class="session-badge" id="sessionTimer">เซสชัน --:--</div>
+                <button type="button" id="logoutBtn" class="btn-logout">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>ออกจากระบบ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <section class="welcome-banner">
+            <div class="welcome-text">
+                <h2>สวัสดี, <span id="userDisplay">User</span></h2>
+                <p>ภาพรวมอุปกรณ์และเซ็นเซอร์ภายในบ้าน • อัปเดตอัตโนมัติทุก 3 วินาที</p>
+            </div>
+            <div class="clock-box">
+                <div class="clock-time" id="liveClock">00:00:00</div>
+                <div class="clock-mode" id="timePeriodLabel">กำลังตรวจสอบช่วงเวลา...</div>
+            </div>
+        </section>
+
+        <section class="cards-grid">
+            <!-- LED1 (V2): แสดงสถานะไฟอัตโนมัติตามช่วงเวลา กลางคืนเปิด / ตอนเช้าปิด -->
+            <article class="device-card" id="cardLed1">
+                <div class="card-top">
+                    <div class="card-identity">
+                        <div class="icon-box">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 18h6"/>
+                                <path d="M10 22h4"/>
+                                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>LED1 (ไฟอัตโนมัติตามเวลา)</h3>
+                            <span class="pin-tag">Virtual Pin V2</span>
+                        </div>
+                    </div>
+                    <span class="state-badge" id="badgeLed1">--</span>
+                </div>
+
+                <div>
+                    <div class="card-value-area">
+                        <div class="metric-large" id="textLed1">--</div>
+                    </div>
+                    <p class="card-desc" id="descLed1">ระบบจะสั่งเปิดอัตโนมัติเมื่อถึงเวลากลางคืน (18:00 - 05:59) และปิดในตอนเช้า (06:00 - 17:59)</p>
+                </div>
+
+                <div class="control-row">
+                    <span class="control-label">โหมดการทำงาน</span>
+                    <span class="card-desc" style="font-weight: 600; color: var(--primary);">อัตโนมัติ (Day / Night)</span>
+                </div>
+            </article>
+
+            <!-- temp2 (V10): แสดงสถานะอุณหภูมิ ปรับค่าได้ และมีกราฟสีแสดงความร้อน -->
+            <article class="device-card" id="cardTemp">
+                <div class="card-top">
+                    <div class="card-identity">
+                        <div class="icon-box temp-icon" id="tempIconBox">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>อุณหภูมิภายในบ้าน (temp2)</h3>
+                            <span class="pin-tag">Virtual Pin V10</span>
+                        </div>
+                    </div>
+                    <span class="state-badge" id="badgeTemp">กำลังอ่านค่า</span>
+                </div>
+
+                <div>
+                    <div class="card-value-area">
+                        <div>
+                            <span class="metric-large" id="valTemp">--</span>
+                            <span class="metric-unit">°C</span>
+                        </div>
+                        <span class="card-desc" id="tempStatusText">ปกติ</span>
+                    </div>
+
+                    <!-- กราฟสีแสดงระดับความร้อน (10°C - 50°C) -->
+                    <div class="temp-heat-track">
+                        <div class="temp-heat-marker" id="tempMarker"></div>
+                    </div>
+                    <div class="temp-scale-labels">
+                        <span>เย็น (10°C)</span>
+                        <span>ปกติ (25°C)</span>
+                        <span>อุ่น (35°C)</span>
+                        <span>ร้อน (50°C)</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มปรับอุณหภูมิและ Slider -->
+                <div class="control-row" style="flex-direction: column; align-items: stretch; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="control-label">ปรับอุณหภูมิ (V10)</span>
+                        <span class="card-desc" id="tempSliderLabel" style="font-weight: 600; color: var(--primary);">-- °C</span>
+                    </div>
+                    <div class="temp-control-box">
+                        <button type="button" class="btn-temp-step" onclick="stepTemp(-1)" title="ลดอุณหภูมิ">−</button>
+                        <input type="range" id="tempSlider" class="temp-slider" min="10" max="50" step="0.5" value="25"
+                               oninput="previewTemp(this.value)"
+                               onchange="updateTempToBlynk(this.value)">
+                        <button type="button" class="btn-temp-step" onclick="stepTemp(1)" title="เพิ่มอุณหภูมิ">+</button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- bathroom (V5): ไฟห้องน้ำ เปิด/ปิด -->
+            <article class="device-card" id="cardBathroom">
+                <div class="card-top">
+                    <div class="card-identity">
+                        <div class="icon-box">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 12h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1z"/>
+                                <path d="M6 12V5a2 2 0 0 1 2-2h3v2.25"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>ไฟห้องน้ำ (Bathroom)</h3>
+                            <span class="pin-tag">Virtual Pin V5</span>
+                        </div>
+                    </div>
+                    <span class="state-badge" id="badgeBathroom">ปิด</span>
+                </div>
+
+                <div class="card-value-area">
+                    <div class="metric-large" id="textBathroom">ปิด</div>
+                </div>
+
+                <div class="control-row">
+                    <span class="control-label">สวิตช์ควบคุม</span>
+                    <div class="btn-group">
+                        <button type="button" class="btn-ctrl" id="btnBathOn" onclick="controlDevice('BATHROOM', 1)">เปิด</button>
+                        <button type="button" class="btn-ctrl" id="btnBathOff" onclick="controlDevice('BATHROOM', 0)">ปิด</button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- bedroom (V7): ไฟห้องนอน เปิด/ปิด -->
+            <article class="device-card" id="cardBedroom">
+                <div class="card-top">
+                    <div class="card-identity">
+                        <div class="icon-box">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 4v16"/>
+                                <path d="M2 8h18a2 2 0 0 1 2 2v10"/>
+                                <path d="M2 17h20"/>
+                                <path d="M6 8v9"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>ไฟห้องนอน (Bedroom)</h3>
+                            <span class="pin-tag">Virtual Pin V7</span>
+                        </div>
+                    </div>
+                    <span class="state-badge" id="badgeBedroom">ปิด</span>
+                </div>
+
+                <div class="card-value-area">
+                    <div class="metric-large" id="textBedroom">ปิด</div>
+                </div>
+
+                <div class="control-row">
+                    <span class="control-label">สวิตช์ควบคุม</span>
+                    <div class="btn-group">
+                        <button type="button" class="btn-ctrl" id="btnBedOn" onclick="controlDevice('BEDROOM', 1)">เปิด</button>
+                        <button type="button" class="btn-ctrl" id="btnBedOff" onclick="controlDevice('BEDROOM', 0)">ปิด</button>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <footer class="sync-footer">
+            <span>อัปเดตข้อมูลล่าสุด: <strong id="lastSyncTime">--:--:--</strong></span>
+            <span>Template: <strong id="footerTemplate">IOT1</strong></span>
+        </footer>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        AuthService.requireAuth();
+
+        document.getElementById("userDisplay").textContent = AuthService.getCurrentUser();
+        document.getElementById("headerTemplate").textContent = BLYNK_CONFIG.TEMPLATE_ID;
+        document.getElementById("footerTemplate").textContent = BLYNK_CONFIG.TEMPLATE_NAME;
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            AuthService.logout(true);
+        });
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+        }
+
+        let lastAutoLed1State = null;
+        async function updateClockAndAutoLed() {
+            const now = new Date();
+            document.getElementById("liveClock").textContent = now.toLocaleTimeString("th-TH", { hour12: false });
+
+            const hour = now.getHours();
+            const isNight = (hour >= 18 || hour < 6);
+            const targetState = isNight ? 1 : 0;
+
+            document.getElementById("timePeriodLabel").textContent = isNight
+                ? "ช่วงเวลากลางคืน (เปิด LED1)"
+                : "ช่วงเวลาตอนเช้า/กลางวัน (ปิด LED1)";
+
+            if (lastAutoLed1State !== targetState && BLYNK_CONFIG.DEVICE_TOKEN !== "YOUR_DEVICE_TOKEN_HERE") {
+                try {
+                    await BlynkAPI.updatePin(BLYNK_CONFIG.PINS.LED1, targetState);
+                    lastAutoLed1State = targetState;
+                    renderLed1UI(targetState);
+                } catch (e) {
+                    console.error("LED1 Auto Update Error:", e);
+                }
+            }
+        }
+
+        function renderLed1UI(val) {
+            const isOn = Number(val) === 1;
+            const card = document.getElementById("cardLed1");
+            card.classList.toggle("is-on", isOn);
+            document.getElementById("badgeLed1").textContent = isOn ? "เปิด (ON)" : "ปิด (OFF)";
+            document.getElementById("textLed1").textContent = isOn ? "เปิด" : "ปิด";
+        }
+
+        let isDraggingTemp = false;
+        let currentTempVal = 25;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const slider = document.getElementById("tempSlider");
+            if (slider) {
+                slider.addEventListener("pointerdown", () => isDraggingTemp = true);
+                slider.addEventListener("pointerup", () => isDraggingTemp = false);
+            }
+        });
+
+        function renderTempUI(val) {
+            const num = parseFloat(val);
+            if (Number.isNaN(num)) {
+                document.getElementById("valTemp").textContent = "--";
+                document.getElementById("badgeTemp").textContent = "ไม่มีข้อมูล";
+                return;
+            }
+            if (isDraggingTemp) return;
+
+            currentTempVal = Math.max(10, Math.min(50, num));
+            document.getElementById("valTemp").textContent = currentTempVal.toFixed(1);
+            document.getElementById("tempSlider").value = currentTempVal;
+            document.getElementById("tempSliderLabel").textContent = `${currentTempVal.toFixed(1)} °C`;
+
+            const pct = ((currentTempVal - 10) / 40) * 100;
+            const marker = document.getElementById("tempMarker");
+            marker.style.left = `${pct}%`;
+
+            const badge = document.getElementById("badgeTemp");
+            const statusText = document.getElementById("tempStatusText");
+            const iconBox = document.getElementById("tempIconBox");
+
+            if (currentTempVal <= 22) {
+                badge.textContent = "เย็น";
+                badge.style.background = "#e0f2fe";
+                badge.style.color = "#0284c7";
+                marker.style.borderColor = "#0ea5e9";
+                iconBox.style.background = "#e0f2fe";
+                iconBox.style.color = "#0284c7";
+                statusText.textContent = "อากาศเย็นสบาย";
+            } else if (currentTempVal <= 28) {
+                badge.textContent = "ปกติ";
+                badge.style.background = "#dcfce7";
+                badge.style.color = "#15803d";
+                marker.style.borderColor = "#22c55e";
+                iconBox.style.background = "#dcfce7";
+                iconBox.style.color = "#15803d";
+                statusText.textContent = "อุณหภูมิเหมาะสม";
+            } else if (currentTempVal <= 35) {
+                badge.textContent = "อุ่น";
+                badge.style.background = "#fef3c7";
+                badge.style.color = "#b45309";
+                marker.style.borderColor = "#f59e0b";
+                iconBox.style.background = "#fef3c7";
+                iconBox.style.color = "#b45309";
+                statusText.textContent = "เริ่มร้อน";
+            } else {
+                badge.textContent = "ร้อนมาก";
+                badge.style.background = "#fee2e2";
+                badge.style.color = "#b91c1c";
+                marker.style.borderColor = "#ef4444";
+                iconBox.style.background = "#fee2e2";
+                iconBox.style.color = "#b91c1c";
+                statusText.textContent = "ควรระบายความร้อน";
+            }
+        }
+
+        function previewTemp(val) {
+            isDraggingTemp = true;
+            const num = parseFloat(val);
+            document.getElementById("valTemp").textContent = num.toFixed(1);
+            document.getElementById("tempSliderLabel").textContent = `${num.toFixed(1)} °C`;
+            const pct = ((num - 10) / 40) * 100;
+            document.getElementById("tempMarker").style.left = `${pct}%`;
+        }
+
+        async function updateTempToBlynk(val) {
+            AuthService.requireAuth();
+            const num = Math.max(10, Math.min(50, parseFloat(val)));
+            isDraggingTemp = false;
+            renderTempUI(num);
+            try {
+                await BlynkAPI.updatePin(BLYNK_CONFIG.PINS.TEMP2, num);
+                showToast(`ปรับอุณหภูมิ (V10) เป็น ${num.toFixed(1)} °C แล้ว`);
+            } catch (err) {
+                showToast("เกิดข้อผิดพลาดในการส่งค่าอุณหภูมิ");
+                console.error(err);
+            }
+        }
+
+        function stepTemp(delta) {
+            const nextVal = Math.max(10, Math.min(50, currentTempVal + delta));
+            updateTempToBlynk(nextVal);
+        }
+
+        function renderSwitchUI(deviceKey, val) {
+            const isOn = Number(val) === 1;
+            if (deviceKey === "BATHROOM") {
+                document.getElementById("cardBathroom").classList.toggle("is-on", isOn);
+                document.getElementById("badgeBathroom").textContent = isOn ? "เปิด (ON)" : "ปิด (OFF)";
+                document.getElementById("textBathroom").textContent = isOn ? "เปิด" : "ปิด";
+                document.getElementById("btnBathOn").classList.toggle("active-on", isOn);
+                document.getElementById("btnBathOff").classList.toggle("active-off", !isOn);
+            } else if (deviceKey === "BEDROOM") {
+                document.getElementById("cardBedroom").classList.toggle("is-on", isOn);
+                document.getElementById("badgeBedroom").textContent = isOn ? "เปิด (ON)" : "ปิด (OFF)";
+                document.getElementById("textBedroom").textContent = isOn ? "เปิด" : "ปิด";
+                document.getElementById("btnBedOn").classList.toggle("active-on", isOn);
+                document.getElementById("btnBedOff").classList.toggle("active-off", !isOn);
+            }
+        }
+
+        async function controlDevice(deviceKey, state) {
+            AuthService.requireAuth();
+            const pin = BLYNK_CONFIG.PINS[deviceKey];
+            renderSwitchUI(deviceKey, state);
+            try {
+                await BlynkAPI.updatePin(pin, state);
+                const label = deviceKey === "BATHROOM" ? "ไฟห้องน้ำ" : "ไฟห้องนอน";
+                showToast(`${state === 1 ? "เปิด" : "ปิด"}${label}เรียบร้อยแล้ว`);
+            } catch (err) {
+                showToast("เกิดข้อผิดพลาดในการส่งคำสั่งไปยังอุปกรณ์");
+                console.error(err);
+            }
+        }
+
+        async function syncBlynkData() {
+            if (!AuthService.isAuthenticated()) {
+                AuthService.logout(true, "session_expired");
+                return;
+            }
+
+            try {
+                const [hwOnline, led1Val, tempVal, bathVal, bedVal] = await Promise.all([
+                    BlynkAPI.isHardwareConnected(),
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.LED1),
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.TEMP2),
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.BATHROOM),
+                    BlynkAPI.getPin(BLYNK_CONFIG.PINS.BEDROOM)
+                ]);
+
+                const pill = document.getElementById("hwStatusPill");
+                pill.className = `status-pill ${hwOnline ? "online" : "offline"}`;
+                document.getElementById("hwStatusText").textContent = hwOnline ? "อุปกรณ์ออนไลน์" : "อุปกรณ์ออฟไลน์";
+
+                renderLed1UI(led1Val);
+                renderTempUI(tempVal);
+                renderSwitchUI("BATHROOM", bathVal);
+                renderSwitchUI("BEDROOM", bedVal);
+
+                document.getElementById("lastSyncTime").textContent = new Date().toLocaleTimeString("th-TH", { hour12: false });
+            } catch (err) {
+                const pill = document.getElementById("hwStatusPill");
+                pill.className = "status-pill offline";
+                document.getElementById("hwStatusText").textContent = "เชื่อมต่อไม่ได้";
+                console.error("Sync error:", err);
+            }
+        }
+
+        function updateSessionTimer() {
+            const rem = AuthService.getRemainingSeconds();
+            if (rem <= 0) {
+                AuthService.logout(true, "session_expired");
+                return;
+            }
+            const m = String(Math.floor(rem / 60)).padStart(2, "0");
+            const s = String(rem % 60).padStart(2, "0");
+            document.getElementById("sessionTimer").textContent = `เซสชัน ${m}:${s}`;
+        }
+
+        updateClockAndAutoLed();
+        updateSessionTimer();
+        syncBlynkData();
+
+        setInterval(updateClockAndAutoLed, 1000);
+        setInterval(updateSessionTimer, 1000);
+        setInterval(syncBlynkData, BLYNK_CONFIG.SESSION.POLL_INTERVAL_MS);
+    </script>
+</body>
+</html>
